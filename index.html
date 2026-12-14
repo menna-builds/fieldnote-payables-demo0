@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="description" content="A local-only demo desk for supplier invoice review and audit trails.">
+  <title>Fieldnote Payables — Demo Review Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Fieldnote Payables home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>FIELDNOTE</strong><small>PAYABLES DESK</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE <span>DEMO</span></div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-view="invoices"><span class="nav-icon">▤</span>Invoices <b class="nav-count" id="invoiceNavCount">0</b></button>
+        <button class="nav-item" data-view="vendors"><span class="nav-icon">♧</span>Vendor master</button>
+        <button class="nav-item" data-view="audit"><span class="nav-icon">≡</span>Audit log <b class="nav-count" id="auditNavCount">0</b></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="local-dot"></span><div><strong>Local-only mode</strong><small>No data uploads</small></div></div>
+        <button class="text-button" id="clearDataButton">Clear local demo data</button>
+        <div class="sidebar-footer">DEMO BUILD · NOT FOR PAYMENT</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span>AP OPERATIONS</span><b>/</b><span id="crumbCurrent">OVERVIEW</span></div>
+        <div class="topbar-right"><span class="privacy-pill"><span class="privacy-icon">◉</span> BROWSER STORAGE ONLY</span><span class="avatar">AP</span></div>
+      </header>
+      <div class="content" id="appContent">
+        <section id="emptyState" class="empty-state" hidden>
+          <div class="empty-kicker"><span class="stamp-mini">01</span> START A LOCAL REVIEW</div>
+          <h1>Bring the batch<br><em>to the desk.</em></h1>
+          <p class="empty-copy">Load the November invoice batch and its vendor master. Files are read in this browser only; nothing is sent to a server.</p>
+          <div class="import-cards">
+            <label class="file-card"><span class="file-index">A</span><span class="file-title">Invoice batch</span><span class="file-description">Supplier invoices with bank details</span><input type="file" id="invoiceFile" accept=".csv,text/csv"><span class="file-name" id="invoiceFileName">Choose CSV file</span></label>
+            <label class="file-card"><span class="file-index">B</span><span class="file-title">Vendor master</span><span class="file-description">Read-only supplier reference file</span><input type="file" id="masterFile" accept=".csv,text/csv"><span class="file-name" id="masterFileName">Choose CSV file</span></label>
+          </div>
+          <button class="button button-primary import-button" id="importButton" disabled>Import both files <span>→</span></button>
+          <p class="privacy-note"><strong>Privacy note</strong> Bank values stay as text in this browser profile. This demo is not encrypted and is not a payment system.</p>
+          <div class="empty-sample-hint">No sample or supplier data ships with the public code.</div>
+        </section>
+
+        <section id="dashboard" hidden>
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> NOVEMBER 2026 · REVIEW QUEUE</div><h1>Payables, <em>in view.</em></h1><p class="subhead">A considered look at what came in, what matches, and what needs a second check.</p></div>
+            <button class="button button-outline" id="replaceFilesButton"><span class="plus">＋</span> Replace source files</button>
+          </div>
+          <div id="loadNotice" class="load-notice" hidden></div>
+          <div class="stat-grid" id="statGrid"></div>
+          <div class="section-head"><div><div class="eyebrow">THE LEDGER</div><h2>Recent invoices</h2></div><button class="link-button" data-view="invoices">View all invoices <span>→</span></button></div>
+          <div class="table-wrap"><table><thead><tr><th>INVOICE / SUPPLIER</th><th>AMOUNT</th><th>DUE DATE</th><th>REVIEW SIGNAL</th><th>STATUS</th><th></th></tr></thead><tbody id="recentRows"></tbody></table></div>
+          <div class="footer-caption"><span>Source rows remain unchanged.</span><span id="dataFootnote"></span></div>
+        </section>
+
+        <section id="invoiceView" hidden>
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ACCOUNTS PAYABLE</div><h1>Invoice <em>register.</em></h1><p class="subhead">Every supplier match starts with the vendor ID. No name-based guesses.</p></div><button class="button button-outline" id="replaceFilesButton2"><span class="plus">＋</span> Replace files</button></div>
+          <div class="filter-bar"><label class="search-box"><span>⌕</span><input type="search" id="invoiceSearch" placeholder="Search invoice, supplier or vendor ID…" aria-label="Search invoices"></label><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="needs_review">Needs review</option><option value="on_hold">On hold</option><option value="ready_to_pay">Ready to pay</option><option value="paid">Paid</option><option value="rejected">Rejected</option></select><span class="result-count" id="invoiceResultCount">0 invoices</span></div>
+          <div class="table-wrap"><table><thead><tr><th>INVOICE / SUPPLIER</th><th>AMOUNT</th><th>DUE DATE</th><th>REVIEW SIGNAL</th><th>STATUS</th><th></th></tr></thead><tbody id="invoiceRows"></tbody></table></div>
+          <div class="footer-caption"><span>Bank values are not shown in the ledger.</span><span id="invoiceFootnote"></span></div>
+        </section>
+
+        <section id="vendorView" hidden>
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> REFERENCE FILE · READ ONLY</div><h1>Vendor <em>master.</em></h1><p class="subhead">Supplier records are viewed, never edited here. Invoice identity is matched by exact vendor ID.</p></div><button class="button button-outline" id="replaceFilesButton3"><span class="plus">＋</span> Replace files</button></div>
+          <div class="master-banner"><span class="lock-icon">▣</span><div><strong>Read-only source snapshot</strong><small>To update this reference, import a verified source file. This screen cannot edit supplier or bank records.</small></div><span id="vendorSummary" class="banner-count"></span></div>
+          <div class="filter-bar"><label class="search-box"><span>⌕</span><input type="search" id="vendorSearch" placeholder="Search supplier or vendor ID…" aria-label="Search vendors"></label><span class="result-count" id="vendorResultCount">0 vendors</span></div>
+          <div class="table-wrap"><table><thead><tr><th>VENDOR ID</th><th>SUPPLIER</th><th>STATUS</th><th>PAYMENT TERMS</th><th>LAST BANK CHECK</th><th>INVOICES</th></tr></thead><tbody id="vendorRows"></tbody></table></div>
+          <div class="footer-caption"><span>Bank account values are intentionally not displayed on this page.</span><span>MASTER · READ ONLY</span></div>
+        </section>
+
+        <section id="auditView" hidden>
+          <div class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> LOCAL CHANGE HISTORY</div><h1>Audit <em>trail.</em></h1><p class="subhead">Status changes are recorded with a reason and timestamp on this browser only.</p></div><button class="button button-outline" id="replaceFilesButton4"><span class="plus">＋</span> Replace files</button></div>
+          <div class="audit-summary"><div class="audit-mark">≋</div><div><strong id="auditCountLarge">0 entries</strong><small>Local-only demo log · No server copy</small></div></div>
+          <div class="audit-list" id="auditList"></div>
+          <div class="footer-caption"><span>Initial imports and every accepted status change create a log entry.</span><span>LOCAL STORAGE</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="invoiceModal" hidden>
+    <section class="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="sheet-top"><span class="sheet-label">INVOICE REVIEW · LOCAL RECORD</span><button class="icon-button" id="closeDetail" aria-label="Close invoice details">×</button></div>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

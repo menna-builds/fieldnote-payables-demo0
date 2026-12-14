@@ -1,0 +1,16 @@
+# Supplier source files and any local exports are never committed.
+*.csv
+*.CSV
+*.xlsx
+*.xls
+*.jsonl
+uploads/
+data/
+exports/
+
+# Local/browser tooling
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
